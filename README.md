@@ -7,8 +7,11 @@ set up with relative paths, so it works at
 ## What is inside
 
 - `index.html` — the whole website (PC Gaming + Mobile Gaming)
-- `assets/games/` — bundled game cover pictures
+- `assets/games/` — bundled PC game cover pictures
+- `assets/mgames/` — bundled mobile game cover pictures
 - `assets/hw/` — hardware family pictures
+- `assets/mgames/` — mobile game cover pictures
+- `sitemap.xml` / `robots.txt` — helps Google find the site
 - `README.md` — this guide
 - `.nojekyll` — tells GitHub Pages to serve the files as-is
 
@@ -32,7 +35,7 @@ than dragging files in the browser. No Terminal or commands needed.
    click **Clone**. Remember which folder it clones into.
 3. Unzip this package on your computer.
 4. Copy **everything inside the unzipped folder** (`index.html`,
-   `assets`, `README.md`, `.nojekyll`) into the cloned `frameindex`
+   `assets`, `README.md`, `.nojekyll`, `sitemap.xml`, `robots.txt`) into the cloned `frameindex`
    folder. If asked, choose **Replace**.
 5. Go back to GitHub Desktop. You will see a long list of new files —
    that is normal.
@@ -44,7 +47,8 @@ than dragging files in the browser. No Terminal or commands needed.
 On the repository page click **uploading an existing file** (or
 **Add file → Upload files**). GitHub only accepts about 100 files per
 upload in the browser, so upload `index.html` + `README.md` first,
-then upload the pictures inside `assets/games/` and `assets/hw/` in
+then upload the pictures inside `assets/games/`, `assets/hw/` and
+`assets/mgames/` in
 batches, keeping the same folder names. Click **Commit changes**
 after each batch.
 
