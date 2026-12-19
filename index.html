@@ -293,33 +293,33 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.018em;margin:0}
 .hero .bgimg img{width:100%;height:100%;object-fit:cover;animation:hero-art .7s var(--ease) both}
 @keyframes hero-art{from{transform:scale(1.06)}to{transform:scale(1)}}
 .hero .bgshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.42) 0%,rgba(5,7,11,.24) 45%,rgba(5,7,11,.82) 100%),linear-gradient(90deg,rgba(5,7,11,.9) 0%,rgba(5,7,11,.68) 54%,color-mix(in srgb,var(--accent) 20%,rgba(5,7,11,.4)) 100%)}
-.hero .inner{position:relative;padding:1.5rem 1.25rem 1.6rem}
-@media(min-width:640px){.hero .inner{padding:2.4rem 2.5rem 2.5rem}}
+.hero .inner{position:relative;padding:1.15rem 1.1rem 1.25rem}
+@media(min-width:640px){.hero .inner{padding:1.7rem 2.2rem 1.8rem}}
 .hero .inner>*{animation:rise .7s var(--spring) both}
 .hero .inner>*:nth-child(2){animation-delay:.07s}.hero .inner>*:nth-child(3){animation-delay:.14s}
 .hero .inner>*:nth-child(4){animation-delay:.21s}.hero .inner>*:nth-child(5){animation-delay:.28s}
 .hero .inner>*:nth-child(6){animation-delay:.35s}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.hero h1{font-size:clamp(36px,6.2vw,62px);line-height:1.04;max-width:40rem;margin-top:1rem;font-weight:720}
-.hero .lede{max-width:36rem;color:#d3dae6;font-size:clamp(15.5px,2vw,18px);line-height:1.55;margin:.9rem 0 0}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.04;max-width:40rem;margin-top:.7rem;font-weight:720}
+.hero .lede{max-width:36rem;color:#d3dae6;font-size:clamp(15px,1.8vw,16.5px);line-height:1.5;margin:.65rem 0 0}
 .hero-logo{display:flex;align-items:center;gap:.95rem;flex-wrap:wrap}
-.hero-logo .mark{display:block;height:4.5rem;width:4.5rem;flex-shrink:0}
+.hero-logo .mark{display:block;height:3.6rem;width:3.6rem;flex-shrink:0}
 .hero-logo .mark .fi-mark{width:100%;height:100%;
   filter:drop-shadow(0 12px 26px rgba(0,0,0,.55)) drop-shadow(0 0 20px color-mix(in srgb,var(--theme-primary) 45%,transparent))}
 .hero-logo .wordcol{display:flex;flex-direction:column;gap:.3rem;min-width:0}
 .hero-logo .fi-tagline{font-size:clamp(9px,1.6vw,11.5px);text-shadow:0 1px 8px rgba(0,0,0,.7)}
-.hero-logo .word{font-size:clamp(26px,4.8vw,44px);font-weight:800;font-style:italic;letter-spacing:.015em;line-height:1.02;color:var(--theme-text);text-shadow:0 2px 16px rgba(0,0,0,.65)}
-.hero-search{position:relative;z-index:95;max-width:38rem;margin-top:1.35rem}
+.hero-logo .word{font-size:clamp(22px,4vw,36px);font-weight:800;font-style:italic;letter-spacing:.015em;line-height:1.02;color:var(--theme-text);text-shadow:0 2px 16px rgba(0,0,0,.65)}
+.hero-search{position:relative;z-index:95;max-width:38rem;margin-top:1rem}
 .hero-search .searchbox{padding:0}
-.hero-search .searchbox input{padding:.95rem 1.1rem .95rem 2.9rem;font-size:16.5px;border-radius:999px;
+.hero-search .searchbox input{padding:.8rem 1.1rem .8rem 2.9rem;font-size:16px;border-radius:999px;
   background:rgba(8,11,17,.78);border-color:color-mix(in srgb,var(--accent) 42%,var(--border));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.45)}
 .hero-search .searchbox .sicon{left:1.05rem;top:50%;font-size:18px}
 .kicker{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.14em;color:var(--accent2)}
-.rowbtns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.15rem}
-#calculator-panels{scroll-margin-top:9rem}
+.rowbtns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.95rem}
+#calculator-panels,#mobile-calculator-panels{scroll-margin-top:9rem}
 @keyframes calc-flash{0%{outline:2px solid var(--accent);outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}
-#calculator-panels.flash .panel{animation:calc-flash 1.05s ease-out 2}
+#calculator-panels.flash .panel,#mobile-calculator-panels.flash .panel{animation:calc-flash 1.05s ease-out 2}
 
 /* Tiles & cards — glass, no backdrop blur on long lists (performance) */
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem}
@@ -4638,7 +4638,7 @@ const S={
   gpuDb:{q:"",maker:"",sort:"perf",form:"",shown:60},
   cpuDb:{q:"",maker:"",sort:"perf",shown:60},
   gameDb:{q:"",genre:"",sort:"year-desc",shown:60},
-  mob:{brand:"",phoneId:"",gameId:"",preset:"Medium"},
+  mob:{brand:"",phoneId:"",gameId:"",preset:"Medium",shownGames:24},
   phoneDb:{q:"",maker:"",sort:"perf",shown:48,year:"",refresh:"",ram:"",tier:"",favOnly:""},
   socDb:{q:"",maker:"",sort:"perf",shown:48},
   mgpuDb:{q:"",maker:"",sort:"perf",shown:48},
@@ -4985,11 +4985,38 @@ function mobileCalcView(){
   const est=(phone&&game)?calibrateMobile(mobileEstimate(phone,game,mob.preset),phone,game,mob.preset).est:null;
   const phoneOpts=mob.brand?phoneOptions.filter(o=>o.maker===mob.brand):phoneOptions;
   const presetLabel=(MOB_PRESETS.find(x=>x[0]===mob.preset)||[])[1]||mob.preset;
-  let h='<div class="stack"><div><h1>Mobile FPS Calculator</h1>'
-    +'<p class="sm dim" style="max-width:44rem">Pick a phone and a mobile game — processor, GPU, RAM, refresh rate and cooling load automatically. '
-    +'The result is a <strong style="color:var(--text)">labelled estimate</strong> with range, confidence, thermal risk and sustained FPS. '
-    +'Official FPS caps and measured benchmarks are shown separately, never merged into the estimate.</p></div>';
-  h+='<div class="grid g5"><div class="stack">'
+  /* Mobile Gaming mirrors the PC Gaming layout: hero with the search bar on
+     top, then the fill-in calculator panels, then all mobile games, then
+     the mobile hardware parts. */
+  let h='<div class="stack">';
+  h+='<div class="hero"><div class="bgimg" aria-hidden="true">'
+    +(game?bgArt(game):'<div class="hero-watermark">'+FI_WATERMARK+'</div>')
+    +'<div class="bgshade"></div></div>'
+    +'<div class="inner">'
+    +'<div class="hero-logo"><span class="mark" aria-hidden="true">'+FI_MARK+'</span><span class="wordcol"><span class="word">'+FI_WORD+'</span>'
+    +'<span class="fi-tagline">Know your hardware. <span class="fi-index">Predict your frames.</span></span></span></div>'
+    +'<h1>Know Your FPS Before You Buy.</h1>'
+    +'<p class="lede">Search a mobile game and its artwork takes over the page. Add your phone and get an honest FPS estimate — range, confidence, thermal risk and sustained performance included. Estimates are labelled; measured benchmarks stay separate.</p>'
+    +'<div class="hero-search" id="hero-search-slot"></div>'
+    +(game
+      ?'<p class="sm"><span class="dim">Now showing:</span> <strong>'+esc(game.title)+'</strong> '
+        +(est
+          ?'<span class="num dim">('+game.year+') · est. '+fmt(est.avg)+' FPS on '+esc(phone.model)+' · '+esc(presetLabel)+' graphics</span>'
+          :'<span class="dim">('+game.year+') · add your phone below to see its estimated FPS</span>')
+        +'</p>'
+      :phone
+        ?'<p class="sm"><span class="dim">Your phone:</span> <strong>'+esc(phone.model)+'</strong> '
+          +'<span class="dim">— search for a mobile game and its artwork and colour take over the page.</span></p>'
+        :'<p class="sm dim">No mobile game selected yet — search for one and its artwork and colour take over the page.</p>')
+    +'<div class="rowbtns">'
+    +'<button type="button" class="btn primary" data-act="scroll-mob-calc">Calculate My FPS</button>'
+    +'<button type="button" class="btn dark" data-nav="mgames">Explore mobile games</button>'
+    +'<button type="button" class="btn dark" data-nav="calculator">PC FPS Calculator</button>'
+    +'<button type="button" class="btn dark" data-nav="smart">Smart Finder</button>'
+    +'</div>'
+    +'</div></div>';
+
+  h+='<div class="grid g5" id="mobile-calculator-panels"><div class="stack">'
     +panel("1 · Your phone",
       field("Brand",selHtml('data-mchg="brand" aria-label="Phone brand"',
         [["","All brands"]].concat(PHONE_BRANDS.map(b=>[b,b])),mob.brand))
@@ -5076,18 +5103,84 @@ function mobileCalcView(){
         ?"Select your phone and a mobile game and the estimated FPS appears here — with range, confidence, thermal risk and sustained performance. Nothing is pre-filled with a preset phone."
         :!phone?"Now select your phone — its processor, GPU, RAM and cooling load automatically."
         :"Now select a mobile game to see the estimated FPS on the "+esc(phone.model)+".")
-      +'</p>',chip("amber","WAITING FOR SELECTION"))
-      +panel("Popular mobile games",
-        '<div class="tiles" style="grid-template-columns:repeat(2,1fr)">'
-        +["pubg-mobile","genshin-impact-mobile","cod-mobile","free-fire","mobile-legends","honkai-star-rail"]
-          .map(id=>{const g=mgameById.get(id);if(!g)return "";
-            return '<button type="button" class="game-tile" data-act="mob-pick-game" data-id="'+g.id+'" aria-label="Estimate FPS in '+esc(g.title)+'">'
-              +mgameTile(g)+'<span class="meta"><span class="t">'+esc(g.title)+'</span>'
-              +'<span class="s num">'+g.year+' · max '+(g.maxFps||"—")+' FPS mode</span></span></button>';}).join("")
-        +'</div>')
+      +'</p>'
+      +'<div class="rowbtns"><button type="button" class="btn primary" data-act="scroll-mob-calc">Fill in my phone &amp; game</button>'
+      +'<button type="button" class="btn" data-nav="mgames">Explore mobile games</button></div>',
+      chip("amber","WAITING FOR SELECTION"))
+      +panel("Measured mobile benchmarks",
+        '<p class="sm dim" style="margin:0">Measured results stay separate from estimates; the mobile measured table holds '
+        +'<strong style="color:var(--text)">'+MOB_MEASURED.length+' sourced records</strong>. '
+        +'When a record matches your phone, game and preset, the headline estimate is calibrated with it and labelled.</p>',
+        measuredBadge())
       +'</div>';
   }
-  return h+'</div></div>';
+  h+='</div>'; /* close the fill-in calculator grid */
+
+  /* All mobile games, below the fill-in tab (like Trending on PC Gaming,
+     but the whole catalogue, revealed in batches). */
+  const shownGames=Math.min(mob.shownGames||24,MGAMES.length);
+  h+='<section aria-label="All mobile games"><div class="flex" style="justify-content:space-between;align-items:baseline;margin-bottom:.5rem;flex-wrap:wrap">'
+    +'<h2>All mobile games</h2><span class="num small dim">'
+    +(phone
+      ?'Tap a cover — the whole page takes its colour · est. FPS on '+esc(phone.model)+' · '+esc(presetLabel)+' graphics'
+      :'Tap a cover — the whole page takes its colour · FPS appears once your phone is selected')
+    +'</span></div>'
+    +'<div class="tiles">'
+    +MGAMES.slice(0,shownGames).map(g=>{
+      const e=phone?mobileEstimate(phone,g,mob.preset):null;
+      return '<button type="button" class="game-tile'+(g.id===mob.gameId?" sel":"")+'" data-act="mob-pick-game" data-id="'+g.id+'" aria-pressed="'+(g.id===mob.gameId)+'"'
+        +' aria-label="Select '+esc(g.title)+(e?', estimated '+fmt(e.avg)+' FPS':'')+'">'
+        +mgameTile(g)+'<span class="meta"><span class="t">'+esc(g.title)+'</span>'
+        +'<span class="s num">'+g.year+(e?' · est. '+fmt(e.avg)+' FPS':' · max '+(g.maxFps||"—")+' FPS mode')+'</span></span></button>';}).join("")
+    +'</div>'
+    +'<p class="num small dim" style="margin:.7rem 0 0">Showing '+shownGames+' of '+MGAMES.length+' mobile games</p>'
+    +'<div class="rowbtns">'
+    +(shownGames<MGAMES.length
+      ?'<button type="button" class="btn primary" data-act="more-mob-games">Show more games ('+(MGAMES.length-shownGames)+' remaining)</button>':"")
+    +'<button type="button" class="btn" data-nav="mgames">Browse the Mobile Game Database</button>'
+    +'</div></section>';
+
+  /* Mobile hardware parts, below the games: phones, processors, GPUs. */
+  const topPhones=[...PHONES].sort((a,b)=>b.perf-a.perf).slice(0,4);
+  const topSocs=[...SOCS].sort((a,b)=>b.perf-a.perf).slice(0,4);
+  const topMgpus=[...MGPUS].sort((a,b)=>b.perf-a.perf).slice(0,4);
+  const hwRow=(act,kind,id,name,sub,perf,color,selected)=>'<button type="button" class="presetrow" data-act="'+act+'"'
+    +(kind?' data-kind="'+kind+'"':"")+' data-id="'+id+'" aria-pressed="'+!!selected+'"'
+    +' aria-label="'+esc(name)+'">'
+    +'<span class="top"><span'+(selected?' style="font-weight:600;color:var(--accent2)"':"")+'>'+esc(name)+'</span>'
+    +'<span class="num small dim">index '+fmt(perf)+'</span></span>'
+    +bar(perf,175,color)
+    +'<span class="small dim" style="display:block;margin-top:.35rem">'+esc(sub)+'</span></button>';
+  h+='<section aria-label="Mobile hardware parts"><div class="flex" style="justify-content:space-between;align-items:baseline;margin-bottom:.5rem;flex-wrap:wrap">'
+    +'<h2>Mobile hardware parts</h2><span class="num small dim">'+PHONES.length+' smartphones · '+SOCS.length+' processors · '+MGPUS.length+' mobile GPUs</span></div>'
+    +'<div class="grid g3">'
+    +panel("Smartphones",
+      '<div style="display:grid;gap:.4rem">'
+      +topPhones.map(p=>{const s=socById.get(p.socId);
+        return hwRow("mob-pick-phone",null,p.id,p.model,
+          (s?s.name+" · ":"")+p.ram+"GB RAM · "+(p.refresh||"—")+"Hz · "+p.year,
+          p.perf,brandColorM(p.brand),p.id===mob.phoneId);}).join("")
+      +'</div><p class="small dim mt">Tap a phone to load it into the calculator above.</p>'
+      +'<button type="button" class="btn mt" style="width:100%;justify-content:center" data-nav="phones">All '+PHONES.length+' smartphones</button>',
+      chip("dim","Top by perf index"))
+    +panel("Mobile processors",
+      '<div style="display:grid;gap:.4rem">'
+      +topSocs.map(s=>{const g=mgpuById.get(s.gpuId);
+        return hwRow("open-detail","soc",s.id,s.name,
+          s.maker+" · "+s.year+(g?" · "+g.name:""),s.perf,socColor(s.maker),!!(soc&&s.id===soc.id));}).join("")
+      +'</div><p class="small dim mt">The chip inside the phone — CPU clusters, GPU and memory type.</p>'
+      +'<button type="button" class="btn mt" style="width:100%;justify-content:center" data-nav="socs">All '+SOCS.length+' processors</button>',
+      chip("dim","Top by perf index"))
+    +panel("Mobile GPUs",
+      '<div style="display:grid;gap:.4rem">'
+      +topMgpus.map(g=>hwRow("open-detail","mgpu",g.id,g.name,
+          g.maker+" · "+g.arch+(g.rt?" · ray tracing":""),g.perf,socColor(g.maker),!!(gpu&&g.id===gpu.id))).join("")
+      +'</div><p class="small dim mt">Integrated phone graphics — Adreno, Mali, Apple GPU and more.</p>'
+      +'<button type="button" class="btn mt" style="width:100%;justify-content:center" data-nav="mgpus">All '+MGPUS.length+' mobile GPUs</button>',
+      chip("dim","Top by perf index"))
+    +'</div></section>';
+
+  return h+'</div>';
 }
 function phoneDatabase(){
   const db=S.phoneDb;
@@ -5476,9 +5569,6 @@ function calculatorView(){
     +'<button type="button" class="btn dark" data-nav="mobile-calc">Mobile FPS Calculator</button>'
     +'<button type="button" class="btn dark" data-nav="smart">Smart Finder</button>'
     +'</div>'
-    +'<p class="num sm dim" style="margin:.7rem 0 0">'+GAMES.length+' PC games · '+MGAMES.length+' mobile games · '
-    +GPUS.length+' GPUs · '+CPUS.length+' CPUs · '+PHONES.length+' smartphones · '
-    +(PC_MEASURED.length+MOB_MEASURED.length)+' measured benchmarks</p>'
     +'</div></div>';
 
   h+='<div class="grid g5" id="calculator-panels"><div class="stack">'
@@ -7289,17 +7379,22 @@ function openDetail(kind,id){
     :kind==="mgpu"?"mgpus":kind==="mgame"?"mgames":"games";
   hideGlobal();render();window.scrollTo(0,0);
 }
-function smoothScrollToCalc(){
-  const el=document.getElementById("calculator-panels");if(!el)return;
+function smoothScrollToCalc(id){
+  const el=document.getElementById(id||"calculator-panels");if(!el)return;
   const header=document.querySelector("header");
   const target=Math.max(0,el.getBoundingClientRect().top+window.scrollY-(header?header.offsetHeight:0)-12);
   const done=()=>{
     el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");
-    if(!pcReady()&&window.matchMedia("(pointer:fine)").matches){
-      const sel=gpuById.get(S.pc.gpuId)?'[data-ss="main-cpu"]':'[data-ss="main-gpu"]';
-      const inp=document.querySelector(sel);
-      if(inp)inp.focus({preventScroll:true});
+    if(!window.matchMedia("(pointer:fine)").matches)return;
+    let sel=null;
+    if(id==="mobile-calculator-panels"){
+      if(!phoneById.get(S.mob.phoneId))sel='[data-ss="mob-phone"]';
+      else if(!mgameById.get(S.mob.gameId))sel='[data-ss="mob-game"]';
+    }else if(!pcReady()){
+      sel=gpuById.get(S.pc.gpuId)?'[data-ss="main-cpu"]':'[data-ss="main-gpu"]';
     }
+    const inp=sel?document.querySelector(sel):null;
+    if(inp)inp.focus({preventScroll:true});
   };
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){window.scrollTo(0,target);done();return;}
   const startY=window.scrollY,dist=target-startY;
@@ -7524,6 +7619,9 @@ document.addEventListener("click",e=>{
     render();
   }
   else if(act==="scroll-calc")smoothScrollToCalc();
+  else if(act==="scroll-mob-calc")smoothScrollToCalc("mobile-calculator-panels");
+  else if(act==="more-mob-games"){S.mob.shownGames=(S.mob.shownGames||24)+32;render();}
+  else if(act==="mob-pick-phone"){S.mob.phoneId=id;const p=phoneById.get(id);if(p)S.mob.brand=p.brand;render();}
   else if(act==="more-games"){S.gameDb.shown+=60;render();}
   else if(act==="more-phones"){S.phoneDb.shown+=48;render();}
   else if(act==="more-socs"){S.socDb.shown+=48;render();}
