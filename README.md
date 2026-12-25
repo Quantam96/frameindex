@@ -6,7 +6,10 @@ set up with relative paths, so it works at
 
 ## What is inside
 
-- `index.html` — the whole website (PC Gaming + Mobile Gaming)
+- `index.html` — the whole website (PC Gaming + AI + Mobile Gaming)
+- `ai.js` / `ai.css` — FrameIndex AI (the AI option in the middle of the
+  switcher, the `#/ai` page and the floating assistant)
+- `frameindex-data.json` — the FrameIndex database snapshot the AI backend reads
 - `assets/games/` — bundled PC game cover pictures
 - `assets/mgames/` — bundled mobile game cover pictures
 - `assets/hw/` — hardware family pictures
@@ -78,3 +81,22 @@ cloned folder, then in GitHub Desktop: **Commit to main** →
 - A few game covers load from Steam's image servers; the rest are
   bundled in `assets/games/`.
 - Final Fantasy XVI and Wolfenstein II use designed tiles on purpose.
+
+
+## FrameIndex AI (v8)
+
+The switcher is now **PC Gaming | AI | Mobile Gaming**, with a floating
+"Ask AI" assistant on every page. The AI answers from the FrameIndex
+databases (measured benchmarks cited, FPS estimates labelled) through a free
+Cloudflare Worker backend — the API key never lives in these files.
+
+Until the backend is deployed, the AI honestly shows
+"AI backend not connected yet". Deployment is a one-time, no-Terminal,
+no-credit-card setup: see `DEPLOYMENT.md` in the separate
+`frameindex-ai-backend.zip` package (free Gemini key → paste `worker.js`
+into Cloudflare → paste the Worker URL into the config line at the top of
+`ai.js` → push). Free for visitors: 10 AI messages/day per person.
+
+**Important:** do not delete `googlead1af23590d3617a.html` from the
+repository when updating — this package does not contain it, so copying the
+package over your folder leaves Google verification untouched.
