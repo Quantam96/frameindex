@@ -115,6 +115,12 @@
   } catch (e) { messages = []; }
   var busy = false;
   var connected = !!FRAMEINDEX_AI_ENDPOINT;
+  /* The composer draft lives in state, not in the DOM. renderAll() rebuilds
+     both composers on every message, so reading the old textarea at render
+     time could resurrect text that was already sent (or lose a real draft
+     typed in the other composer). State is the single source of truth:
+     typing updates it, sending clears it, renders restore from it. */
+  var draft = "";
 
   function persist() {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-50))); } catch (e) {}
@@ -141,6 +147,7 @@
      after send() only emptied the detached old textarea and the sent
      text reappeared in the new one. */
   function clearInputs() {
+    draft = "";
     document.querySelectorAll("[data-fi-ai-input]").forEach(function (input) {
       input.value = "";
     });
@@ -156,6 +163,7 @@
     messages.push({ role: "user", content: question });
     persist(); renderAll();
     busy = true; renderAll();
+    if (clearComposer) clearInputs(); /* the render above built fresh textareas */
     var history = messages.slice(0, -1).slice(-12).map(function (m) {
       return { role: m.role, content: m.content.slice(0, MAX_INPUT) };
     });
@@ -196,6 +204,10 @@
     }).then(function () {
       if (timer) clearTimeout(timer);
       busy = false; persist(); renderAll();
+      /* Belt and braces: if the box somehow still holds the sent question
+         (browser form restoration, a render race), clear it now. A new
+         draft typed while waiting is different text and is kept. */
+      if (clearComposer && draft.trim() === question) clearInputs();
     });
   }
   function regenerate() {
@@ -215,10 +227,73 @@
   }
 
   /* ---------------- Chat view (used by page + panel) ---------------- */
+  /* Source links must land on the real database/detail route — never back
+     on #/ai. The Worker returns {label, href}; older persisted chats may
+     hold {kind, id} or label-only sources, so resolve those too: known
+     database labels map to their view, and a hardware/game label is matched
+     against the page's own catalogues (GPUS/CPUS/... are top-level consts in
+     index.html, readable here). Unresolvable sources render as plain text,
+     not as a dead link. */
+  var SOURCE_VIEWS = {
+    "gpu database": "#/gpus", "cpu database": "#/cpus", "game database": "#/games",
+    "hardware comparison": "#/compare", "phone comparison": "#/phone-compare",
+    "smartphone database": "#/phones", "mobile processor database": "#/socs",
+    "mobile gpu database": "#/mgpus", "mobile game database": "#/mgames",
+    "measured benchmarks": "#/benchmarks", "mobile benchmarks": "#/mobile-benchmarks",
+    "fps calculator": "#/calculator", "mobile fps calculator": "#/mobile-calc"
+  };
+  function normLabel(t) {
+    return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
   function sourceHref(s) {
-    if (s && typeof s.href === "string" && /^#\//.test(s.href)) return s.href;
-    var kind = { gpu: "gpu", cpu: "cpu", game: "game", phone: "phone", soc: "soc", mgpu: "mgpu", mgame: "mgame" }[s && s.kind];
-    return kind && s.id ? "#/" + kind + "/" + encodeURIComponent(s.id) : "#/ai";
+    if (!s) return null;
+    if (typeof s.href === "string" && /^#\//.test(s.href) && s.href !== "#/ai") return s.href;
+    var kind = { gpu: "gpu", cpu: "cpu", game: "game", phone: "phone", soc: "soc", mgpu: "mgpu", mgame: "mgame" }[s.kind];
+    if (kind && s.id) return "#/" + kind + "/" + encodeURIComponent(s.id);
+    var label = String(s.label || s.id || "");
+    var bare = label.replace(/^frameindex\s+/i, "").replace(/^.*?database\s*[\u2014-]\s*/i, "");
+    var view = SOURCE_VIEWS[normLabel(label)] || SOURCE_VIEWS[normLabel(bare)] ||
+      SOURCE_VIEWS[normLabel(s.database || "")];
+    if (view) return view;
+    var wanted = normLabel(bare);
+    var wantedNoMaker = wanted.replace(/^(amd|nvidia|intel)\s+/, "");
+    var catalogues = [];
+    try {
+      catalogues = [
+        ["gpu", typeof GPUS !== "undefined" ? GPUS : [], "name"],
+        ["cpu", typeof CPUS !== "undefined" ? CPUS : [], "name"],
+        ["game", typeof GAMES !== "undefined" ? GAMES : [], "title"],
+        ["phone", typeof PHONES !== "undefined" ? PHONES : [], "model"],
+        ["soc", typeof SOCS !== "undefined" ? SOCS : [], "name"],
+        ["mgpu", typeof MGPUS !== "undefined" ? MGPUS : [], "name"],
+        ["mgame", typeof MGAMES !== "undefined" ? MGAMES : [], "title"]
+      ];
+    } catch (e) { catalogues = []; }
+    /* Exact name wins. Otherwise the label may omit a variant suffix the
+       catalogue folds into the name ("GeForce RTX 3060" for "GeForce RTX
+       3060 12GB", but not "…3060 Ti"): take the first such catalogue entry,
+       which is the canonical base model as authored. */
+    var best = null;
+    for (var c = 0; c < catalogues.length; c++) {
+      var list = catalogues[c][1], field = catalogues[c][2];
+      for (var i = 0; i < list.length; i++) {
+        var name = normLabel(list[i][field]);
+        var nameNoMaker = name.replace(/^(amd|nvidia|intel)\s+/, "");
+        if (name === wanted || nameNoMaker === wantedNoMaker) {
+          return "#/" + catalogues[c][0] + "/" + encodeURIComponent(list[i].id);
+        }
+        /* Prefix match only when the extra suffix is a memory-size variant
+           ("12GB"), never a different model ("Ti", "XT", "Super"). */
+        var suffix = name.indexOf(wanted + " ") === 0 ? name.slice(wanted.length + 1)
+          : nameNoMaker.indexOf(wantedNoMaker + " ") === 0 ? nameNoMaker.slice(wantedNoMaker.length + 1) : null;
+        if (suffix !== null && /^\d+\s*gb$/.test(suffix)) {
+          if (!best) {
+            best = { href: "#/" + catalogues[c][0] + "/" + encodeURIComponent(list[i].id) };
+          }
+        }
+      }
+    }
+    return best ? best.href : null;
   }
   function chatHtml(idPrefix) {
     var banner = connected ? "" :
@@ -240,7 +315,11 @@
         }
         var sources = (m.sources && m.sources.length)
           ? '<div class="fi-ai-sources"><p>Sources</p>' + m.sources.map(function (s) {
-              return '<a href="' + esc(sourceHref(s)) + '" title="' + esc(s.database || "") + '">' + esc(s.label || s.id) + "</a>";
+              var href = sourceHref(s);
+              var text = esc(s.label || s.id || "");
+              return href
+                ? '<a href="' + esc(href) + '" title="' + esc(s.database || "") + '">' + text + "</a>"
+                : "<span>" + text + "</span>";
             }).join("") + "</div>"
           : "";
         /* Small, subtle actions under the answer — outside the bubble. */
@@ -265,7 +344,7 @@
       '<div class="fi-ai-composer">' + tools +
       '<div class="fi-ai-inputrow">' +
       '<label class="sr-only" for="' + idPrefix + '-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask FrameIndex AI</label>' +
-      '<textarea id="' + idPrefix + '-input" data-fi-ai-input="1" rows="2" maxlength="' + MAX_INPUT + '" ' +
+      '<textarea id="' + idPrefix + '-input" data-fi-ai-input="1" rows="2" autocomplete="off" maxlength="' + MAX_INPUT + '" ' +
       'placeholder="' + (connected ? "Ask about hardware, FPS, settings or upgrades…" : "AI backend not connected yet") + '"' +
       (connected ? "" : " disabled") + "></textarea>" +
       '<button type="button" class="fi-ai-send" data-fi-ai-send="1" aria-label="Send message to FrameIndex AI"' +
@@ -325,9 +404,6 @@
 
   function renderAll() {
     document.querySelectorAll("[data-fi-ai-chat]").forEach(function (el) {
-      var draft = "";
-      var old = el.querySelector("[data-fi-ai-input]");
-      if (old) draft = old.value;
       el.innerHTML = chatHtml("fi-ai-" + el.getAttribute("data-fi-ai-chat"));
       var input = el.querySelector("[data-fi-ai-input]");
       if (input && draft) {
@@ -485,6 +561,7 @@
   document.addEventListener("input", function (e) {
     var input = e.target && e.target.closest ? e.target.closest("[data-fi-ai-input]") : null;
     if (!input) return;
+    draft = input.value;
     var box = input.closest("[data-fi-ai-chat]");
     var count = box && box.querySelector("[data-fi-ai-count]");
     if (count) count.textContent = String(input.value.length);

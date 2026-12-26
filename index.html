@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
+<!-- Always revalidate the HTML shell so a new deploy (and its ?v= asset
+     references) is picked up immediately instead of a stale cached copy
+     running old ai.js/data against the new backend. -->
+<meta http-equiv="Cache-Control" content="no-cache" />
 <meta name="theme-color" content="#05070b" />
 <meta name="description" content="FRAMEINDEX — Know Your Hardware. Predict Your Frames. Free PC and mobile FPS calculator with labelled estimates, range and confidence, plus GPU, CPU, smartphone, mobile GPU and game databases, hardware and game comparison, a PC build checker with PSU wattage estimates, dark/light themes and source-linked measured benchmarks, plus FrameIndex AI — ask anything about hardware, FPS and upgrades." />
 <link rel="icon" id="fi-favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2300d9ff%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%230096ff%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27120%27%20height%3D%27120%27%20rx%3D%2726%27%20fill%3D%27%2305070b%27%2F%3E%3Cpath%20d%3D%27M101%2028A52%2052%200%201%200%2087.6%20104.1%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%276%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27105%27%20cy%3D%2734%27%20r%3D%273.4%27%20fill%3D%27%2300d9ff%27%2F%3E%3Ccircle%20cx%3D%27108.5%27%20cy%3D%2741.4%27%20r%3D%272.9%27%20fill%3D%27%2300d9ff%27%2F%3E%3Ccircle%20cx%3D%27110.9%27%20cy%3D%2749.2%27%20r%3D%272.3%27%20fill%3D%27%2300d9ff%27%2F%3E%3Ccircle%20cx%3D%27111.9%27%20cy%3D%2757.3%27%20r%3D%271.7%27%20fill%3D%27%2300d9ff%27%2F%3E%3Cpath%20d%3D%27M34%2090%2047%2032%2082%2032%2077%2045%2058%2045%2055%2055%2072%2055%2068%2066%2052%2066%2046%2090Z%27%20fill%3D%27%23f5f7fa%27%2F%3E%3Cpath%20d%3D%27M86%2032%20100%2032%2088%2090%2074%2090Z%27%20fill%3D%27url%28%23g%29%27%2F%3E%3C%2Fsvg%3E" />
@@ -754,7 +758,7 @@ td.win::after{content:" ✓";color:var(--success);font-weight:800}
 .meter>i{display:block;height:100%;border-radius:999px;transition:width .6s var(--ease)}
 :root[data-theme="light"] .meter{background:rgba(13,21,38,.14);box-shadow:inset 0 1px 3px rgba(13,21,38,.2)}
 </style>
-<link rel="stylesheet" href="ai.css?v=8.4" />
+<link rel="stylesheet" href="ai.css?v=8.5" />
 </head>
 <body>
 <noscript><p style="padding:2rem;font-family:system-ui,sans-serif">FRAMEINDEX needs JavaScript for its calculators and databases. Please enable JavaScript, or visit <a href="https://quantam96.github.io/frameindex/">quantam96.github.io/frameindex</a>.</p></noscript>
@@ -4182,7 +4186,7 @@ const MGAME_ROWS=[
 ["bgmi","Battlegrounds Mobile India (BGMI)",2021,"Battle Royale","Android / iOS",90,3,4,95,"#f97316","High"],
 ["cod-mobile","Call of Duty: Mobile",2019,"Shooter","Android / iOS",120,3,4,100,"#84cc16","High"],
 ["genshin-impact-mobile","Genshin Impact",2020,"Action RPG","Android / iOS",60,4,20,58,"#38bdf8","High"],
-["honkai-star-rail","Honkai: Star Rail",2023,"RPG","Android / iOS",120,4,15,55,"#818cf8","Medium"],
+["honkai-star-rail-mobile","Honkai: Star Rail",2023,"RPG","Android / iOS",120,4,15,55,"#818cf8","Medium"],
 ["wuthering-waves-mobile","Wuthering Waves",2024,"Action RPG","Android / iOS",60,4,15,48,"#22d3ee","High"],
 ["zenless-zone-zero-mobile","Zenless Zone Zero",2024,"Action RPG","Android / iOS",60,4,15,50,"#facc15","High"],
 ["fortnite-mobile","Fortnite (mobile)",2018,"Battle Royale","Android / iOS",120,4,10,55,"#a855f7","Medium"],
@@ -4517,7 +4521,7 @@ MGAME_ROWS.push(
    assets/mgames/, and the same title's bundled PC cover where the game
    exists on both platforms. Anything else keeps a labelled designed tile. */
 const MGAME_ART=new Set(["pubg-mobile","bgmi","cod-mobile","free-fire","free-fire-max",
-"mobile-legends","honkai-star-rail","honor-of-kings","wild-rift","brawl-stars","clash-royale",
+"mobile-legends","honkai-star-rail-mobile","honor-of-kings","wild-rift","brawl-stars","clash-royale",
 "clash-of-clans","candy-crush","subway-surfers","asphalt-legends","arena-breakout","blood-strike",
 "diablo-immortal","tower-of-fantasy","nikke","arknights","blue-archive","solo-leveling-arise",
 "pokemon-unite","csr2","nfs-no-limits","fc-mobile","dream-league","8-ball-pool","ludo-king",
@@ -6666,7 +6670,7 @@ const TREND_SEARCHES_PC=[
   ["cpu","ryzen-5-5600"],["cpu","ryzen-7-7800x3d"],["game","god-of-war"],["game","rdr2"]];
 const TREND_SEARCHES_MOB=[
   ["mgame","pubg-mobile"],["mgame","genshin-impact-mobile"],["mgame","free-fire"],["mgame","cod-mobile"],
-  ["phone","iphone-15-pro-max"],["phone","galaxy-s25-ultra"],["phone","poco-f6"],["mgame","honkai-star-rail"]];
+  ["phone","iphone-15-pro-max"],["phone","galaxy-s25-ultra"],["phone","poco-f6"],["mgame","honkai-star-rail-mobile"]];
 const TREND_KIND={game:"PC game",gpu:"GPU",cpu:"CPU",phone:"Phone",mgame:"Mobile game",soc:"Processor",mgpu:"Mobile GPU"};
 function trendLabel(kind,id){
   const it=kind==="game"?gameById.get(id):kind==="gpu"?gpuById.get(id):kind==="cpu"?cpuById.get(id)
@@ -8777,6 +8781,6 @@ buildFooter();
 setColorMode(colorMode);
 render();
 </script>
-<script src="ai.js?v=8.4" defer></script>
+<script src="ai.js?v=8.5" defer></script>
 </body>
 </html>
