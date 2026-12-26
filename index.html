@@ -754,9 +754,10 @@ td.win::after{content:" ✓";color:var(--success);font-weight:800}
 .meter>i{display:block;height:100%;border-radius:999px;transition:width .6s var(--ease)}
 :root[data-theme="light"] .meter{background:rgba(13,21,38,.14);box-shadow:inset 0 1px 3px rgba(13,21,38,.2)}
 </style>
-<link rel="stylesheet" href="ai.css?v=8.2" />
+<link rel="stylesheet" href="ai.css?v=8.4" />
 </head>
 <body>
+<noscript><p style="padding:2rem;font-family:system-ui,sans-serif">FRAMEINDEX needs JavaScript for its calculators and databases. Please enable JavaScript, or visit <a href="https://quantam96.github.io/frameindex/">quantam96.github.io/frameindex</a>.</p></noscript>
 <svg id="fi-logo-defs" aria-hidden="true" focusable="false"><defs>
 <symbol id="fi-logo" viewBox="0 0 120 120">
 <path class="fi-arc-s" d="M101 28A52 52 0 1 0 87.6 104.1" fill="none" stroke-width="6" stroke-linecap="round"/>
@@ -2934,7 +2935,6 @@ function hwArt(kind,item,sub,cls){
     +'<span class="fam">'+esc(fam.label)+'</span><span class="sub num">'+esc(sub)+'</span></span>'
     +'<span class="illus">Illustrative artwork</span></span></span>';
 }
-const hwThumb=(kind,item)=>'<span class="thumb"><img src="'+hwImg(kind,item)+'" alt="" loading="lazy" decoding="async" /></span>';
 const initials=title=>title.replace(/^(The|A|An)\s+/i,"").split(/[\s:]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const tileFallback=(game,cls)=>'<span class="tile-fallback '+(cls||"")+'" role="img" aria-label="'+esc(game.title)+' designed tile" style="background:linear-gradient(135deg,color-mix(in srgb,'+game.accent+' 55%,#0b0f16) 0%,#0b0f16 78%)"><span class="tf-initials" style="color:'+game.accent+'">'+esc(initials(game.title))+'</span><span class="tf-title">'+esc(game.title)+'</span></span>';
 const coverBg=game=>"background:linear-gradient(135deg,color-mix(in srgb,"+game.accent+" 45%,#0b0f16) 0%,#0b0f16 78%)";
@@ -4182,7 +4182,7 @@ const MGAME_ROWS=[
 ["bgmi","Battlegrounds Mobile India (BGMI)",2021,"Battle Royale","Android / iOS",90,3,4,95,"#f97316","High"],
 ["cod-mobile","Call of Duty: Mobile",2019,"Shooter","Android / iOS",120,3,4,100,"#84cc16","High"],
 ["genshin-impact-mobile","Genshin Impact",2020,"Action RPG","Android / iOS",60,4,20,58,"#38bdf8","High"],
-  ["honkai-star-rail", "Honkai: Star Rail", 2023, "RPG", "HoYoverse", "Unity", 160, 300, 40, 52, 8, 63, 66, 16, 6, 20, 0, "—", "DirectX 11", "Core i5-6600K class, 8GB RAM, GeForce GTX 1050 Ti class GPU", "Ryzen 5 3600 class, 16GB RAM, GeForce GTX 1660 class GPU", "#818cf8"],
+["honkai-star-rail","Honkai: Star Rail",2023,"RPG","Android / iOS",120,4,15,55,"#818cf8","Medium"],
 ["wuthering-waves-mobile","Wuthering Waves",2024,"Action RPG","Android / iOS",60,4,15,48,"#22d3ee","High"],
 ["zenless-zone-zero-mobile","Zenless Zone Zero",2024,"Action RPG","Android / iOS",60,4,15,50,"#facc15","High"],
 ["fortnite-mobile","Fortnite (mobile)",2018,"Battle Royale","Android / iOS",120,4,10,55,"#a855f7","Medium"],
@@ -4539,7 +4539,7 @@ const MGAME_ART_COUNT=MGAMES.filter(g=>g.cover).length;
 const mgameById=new Map(MGAMES.map(g=>[g.id,g]));
 
 /* ===== Mobile FPS prediction engine (model estimate, NOT measured) =====
-   avg = game.anchor * (soc.perf/100)^0.92 * presetFactor * ramFactor,
+   avg = game.anchor * (soc.perf/100)^0.85 * presetFactor * ramFactor,
    capped by the game's official max FPS mode and the display refresh rate.
    Sustained FPS applies a cooling/thermal factor. Same SoC in a different
    phone can differ (cooling, power limits, tuning) — hence range+confidence. */
@@ -5151,8 +5151,12 @@ function setFavicon(primary,secondary){
   if(touch)touch.href=href;
 }
 let colorMode="dark";
+try{const savedMode=window.localStorage.getItem("frameindex-color-mode");
+  if(savedMode==="light"||savedMode==="dark")colorMode=savedMode;}catch(_){}
+if(colorMode==="light")document.documentElement.dataset.theme="light";
 function setColorMode(mode){
   colorMode=mode==="light"?"light":"dark";
+  try{window.localStorage.setItem("frameindex-color-mode",colorMode);}catch(_){}
   document.documentElement.dataset.theme=colorMode;
   const cs=document.querySelector('meta[name="color-scheme"]');
   if(cs)cs.setAttribute("content",colorMode);
@@ -7429,7 +7433,6 @@ const fiGames=()=>GAMES.length+MGAMES.length;
 const fiBench=()=>PC_MEASURED.length+MOB_MEASURED.length;
 const infoPanel=(title,paras)=>panel(title,'<div class="info-body">'
   +paras.map(p=>p.charAt(0)==="<"?p:"<p>"+p+"</p>").join("")+'</div>');
-const extLink=(href,text)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+text+'</a>';
 const INFO_PAGES={
   "about":()=>({title:"About FrameIndex",
     lede:"Know Your Hardware. Predict Your Frames. FrameIndex is gaming performance intelligence for PC and mobile gamers — a project by Arannya.",
@@ -7561,6 +7564,8 @@ const INFO_PAGES={
         "FrameIndex has no sign-up, no login and no user profiles. Nothing you do here is tied to an identity, because there is no identity to tie it to."])
       +infoPanel("What stays in your tab",[
         "Builds, favourites and result history you save are kept <strong>only in your browser tab’s memory</strong>. They are never sent to a server, and they clear when you reload or close the tab. FrameIndex sets no cookies and uses no analytics or advertising trackers."])
+      +infoPanel("FrameIndex AI",[
+        "If you use FrameIndex AI, your message, the recent conversation in that chat, and any calculator selection you have made (GPU, CPU, game or phone) are sent to the FrameIndex AI backend and its AI provider so the question can be answered from the FrameIndex database. FrameIndex stores no chat history on its backend and there is no account to attach it to. The chat itself is saved in your browser\u2019s local storage on this device so it survives a reload \u2014 \u201cNew chat\u201d deletes it. Your dark/light choice is also remembered in local storage. Do not put personal information \u2014 names, addresses, passwords \u2014 into AI questions. The free AI provider may process messages under its own terms, which can include using free-tier content to improve its products."])
       +infoPanel("External requests",[
         "Game artwork is bundled with the site. Large detail-page backdrops may load higher-resolution hero art from Steam’s image hosts, which — like any web request — exposes your IP address and browser information to that host. Links to GitHub, Instagram and benchmark sources take you to those sites, where their own privacy policies apply."])
       +infoPanel("Hosting",[
@@ -7707,7 +7712,7 @@ const VIEW_TITLES={calculator:"PC FPS Calculator",gpus:"GPU Database",cpus:"CPU 
   games:"Game Database",memory:"RAM & Storage",compare:"Hardware Comparison",
   tools:"Bottleneck & Upgrades","build-checker":"PC Build Checker",benchmarks:"Measured Benchmarks",smart:"Smart Finder","mobile-calc":"Mobile FPS Calculator",
   phones:"Smartphone Database",socs:"Mobile Processors",mgpus:"Mobile GPUs",mgames:"Mobile Games",
-  "phone-compare":"Phone Comparison","mobile-benchmarks":"Mobile Benchmarks",saved:"Saved (this tab)",
+  "phone-compare":"Phone Comparison","mobile-benchmarks":"Mobile Benchmarks",saved:"Saved (this tab)",ai:"FrameIndex AI",
   methodology:"Methodology",about:"About FrameIndex","how-it-works":"How It Works",faq:"FAQ",
   roadmap:"Roadmap",changelog:"Changelog","data-sources":"Data Sources",privacy:"Privacy Policy",
   terms:"Terms of Use",disclaimer:"Disclaimer","data-accuracy":"Data Accuracy Policy",contact:"Contact"};
@@ -7740,6 +7745,7 @@ function currentHash(){
     const q=p.toString();
     return "#/calculator"+(q?"?"+q:"");
   }
+  if(S.view==="ai")return "#/ai";
   if(S.view==="mobile-calc"){
     const p=new URLSearchParams();
     if(S.mob.phoneId)p.set("phone",S.mob.phoneId);
@@ -7794,7 +7800,7 @@ function applyHash(){
   const qAt=raw.indexOf("?");
   const path=qAt>=0?raw.slice(0,qAt):raw;
   const params=new URLSearchParams(qAt>=0?raw.slice(qAt+1):"");
-  const parts=path.split("/").filter(Boolean).map(decodeURIComponent);
+  const parts=path.split("/").filter(Boolean).map(p=>{try{return decodeURIComponent(p);}catch(_){return p;}});
   applyingHash=true;
   try{
     if(parts.length===2&&DETAIL_KINDS.includes(parts[0])){
@@ -8117,6 +8123,7 @@ function render(){
   else if(S.view==="phone-compare")body=phoneCompareView();
   else if(S.view==="mobile-benchmarks")body=mobileBenchmarksView();
   else if(S.view==="saved")body=savedView();
+  else if(S.view==="ai")body=calculatorView(); /* ai.js overlay covers this */
   else if(INFO_PAGES[S.view])body=infoView(S.view);
   else body=methodologyView();
   const searchBox=document.getElementById("global-searchbox");
@@ -8707,7 +8714,7 @@ document.addEventListener("keydown",e=>{
   }
 });
 
-/* Global search *//* Global search */
+/* Global search */
 const gInput=document.getElementById("global-search");
 const gResults=document.getElementById("global-results");
 let globalPreview=false;
@@ -8737,7 +8744,6 @@ function runGlobalSearch(){
   if(q.length<2){hideGlobal();return;}
   const tokens=q.split(/\s+/).filter(Boolean);
   const hits=globalIndex().filter(hx=>tokens.every(t=>hx.hay.includes(t)));
-  if(false){}
   const kindRank={game:0,phone:1,mgame:2,gpu:3,cpu:4,soc:5,mgpu:6};
   hits.sort((a,b)=>searchScore(a.label,q)-searchScore(b.label,q)||kindRank[a.kind]-kindRank[b.kind]||b.year-a.year);
   const firstGame=hits.find(hx=>hx.kind==="game"||hx.kind==="mgame");
@@ -8768,8 +8774,9 @@ gResults.addEventListener("click",e=>{
 
 applyHash();
 buildFooter();
+setColorMode(colorMode);
 render();
 </script>
-<script src="ai.js?v=8.2" defer></script>
+<script src="ai.js?v=8.4" defer></script>
 </body>
 </html>

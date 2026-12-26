@@ -41,8 +41,14 @@
      inserted afterwards, so model output can never inject markup/scripts. */
   function inline(text) {
     return esc(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/`([^`]+)`/g, "<code>$1</code>");
+      .replace(/(^|[^*])\*([^\n*]+)\*/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|#\/[^\s)]*)\)/g,
+        function (m, t, u) {
+          return '<a href="' + u.replace(/"/g, "") + '"' +
+            (u.charAt(0) === "#" ? "" : ' target="_blank" rel="noopener noreferrer"') + ">" + t + "</a>";
+        });
   }
   function markdown(text) {
     var lines = String(text).split("\n"), out = [], i = 0;
@@ -129,22 +135,40 @@
     return out;
   }
 
-  function send(text) {
+  /* Clear every AI composer (page + panel share one conversation) and
+     reset the character counters. This must happen BEFORE renderAll():
+     renderAll preserves each box's draft across re-renders, so clearing
+     after send() only emptied the detached old textarea and the sent
+     text reappeared in the new one. */
+  function clearInputs() {
+    document.querySelectorAll("[data-fi-ai-input]").forEach(function (input) {
+      input.value = "";
+    });
+    document.querySelectorAll("[data-fi-ai-count]").forEach(function (count) {
+      count.textContent = "0";
+    });
+  }
+
+  function send(text, clearComposer) {
     var question = String(text || "").trim().slice(0, MAX_INPUT);
     if (!question || busy || !connected) return;
+    if (clearComposer) clearInputs();
     messages.push({ role: "user", content: question });
     persist(); renderAll();
     busy = true; renderAll();
     var history = messages.slice(0, -1).slice(-12).map(function (m) {
       return { role: m.role, content: m.content.slice(0, MAX_INPUT) };
     });
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 60000) : null;
     fetch(FRAMEINDEX_AI_ENDPOINT.replace(/\/$/, "") + "/api/ai/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         message: question,
         history: history,
-        selected: selectedIds(),
+        context: selectedIds(),
         requestId: "fi-" + Date.now().toString(36)
       })
     }).then(function (res) {
@@ -164,10 +188,13 @@
       messages.push({
         role: "assistant", error: true,
         content: "FrameIndex AI could not answer just now. " +
-          (err && err.message ? err.message : "Please check your connection.") +
+          (err && err.name === "AbortError"
+            ? "That took too long and timed out. Please try again — shorter questions answer faster."
+            : (err && err.message ? err.message : "Please check your connection.")) +
           " Your question is kept above — tap Retry to try again."
       });
     }).then(function () {
+      if (timer) clearTimeout(timer);
       busy = false; persist(); renderAll();
     });
   }
@@ -189,7 +216,8 @@
 
   /* ---------------- Chat view (used by page + panel) ---------------- */
   function sourceHref(s) {
-    var kind = { gpu: "gpu", cpu: "cpu", game: "game", phone: "phone", soc: "soc", mgpu: "mgpu", mgame: "mgame" }[s.kind];
+    if (s && typeof s.href === "string" && /^#\//.test(s.href)) return s.href;
+    var kind = { gpu: "gpu", cpu: "cpu", game: "game", phone: "phone", soc: "soc", mgpu: "mgpu", mgame: "mgame" }[s && s.kind];
     return kind && s.id ? "#/" + kind + "/" + encodeURIComponent(s.id) : "#/ai";
   }
   function chatHtml(idPrefix) {
@@ -308,7 +336,7 @@
         if (count) count.textContent = String(draft.length);
       }
       var scroll = el.querySelector("[data-fi-ai-scroll]");
-      if (scroll) scroll.scrollTop = scroll.scrollHeight;
+      if (scroll) scroll.scrollTop = messages.length ? scroll.scrollHeight : 0;
     });
   }
 
@@ -398,11 +426,11 @@
       return;
     }
     var suggest = t.closest ? t.closest("[data-fi-ai-suggest]") : null;
-    if (suggest) { send(suggest.getAttribute("data-fi-ai-suggest")); return; }
+    if (suggest) { send(suggest.getAttribute("data-fi-ai-suggest"), true); return; }
     if (t.closest && t.closest("[data-fi-ai-send]")) {
       var box = t.closest("[data-fi-ai-chat]");
       var input = box && box.querySelector("[data-fi-ai-input]");
-      if (input) { send(input.value); input.value = ""; }
+      if (input) send(input.value, true);
       return;
     }
     if (t.closest && t.closest("[data-fi-ai-clear]")) { clearChat(); return; }
@@ -441,11 +469,17 @@
   }, true);
 
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panelOpen) {
+      panelOpen = false;
+      if (panel) panel.classList.remove("open");
+      var fab = fabWrap && fabWrap.querySelector("[data-fi-ai-fab]");
+      if (fab) { fab.setAttribute("aria-expanded", "false"); fab.focus(); }
+      return;
+    }
     var input = e.target && e.target.closest ? e.target.closest("[data-fi-ai-input]") : null;
-    if (input && e.key === "Enter" && !e.shiftKey) {
+    if (input && e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
-      send(input.value);
-      input.value = "";
+      send(input.value, true);
     }
   });
   document.addEventListener("input", function (e) {

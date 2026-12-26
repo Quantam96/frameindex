@@ -9,11 +9,13 @@ set up with relative paths, so it works at
 - `index.html` — the whole website (PC Gaming + AI + Mobile Gaming)
 - `ai.js` / `ai.css` — FrameIndex AI (the AI option in the middle of the
   switcher, the `#/ai` page and the floating assistant)
-- `frameindex-data.json` — the FrameIndex database snapshot the AI backend reads
+- `ai-data.json` — the FrameIndex database snapshot the AI backend reads
+  (full catalogue: 507 GPUs, 439 CPUs, 734 PC games, 488 mobile
+  processors, 292 mobile GPUs, 368 phones, 328 mobile games,
+  372 measured benchmarks)
 - `assets/games/` — bundled PC game cover pictures
 - `assets/mgames/` — bundled mobile game cover pictures
 - `assets/hw/` — hardware family pictures
-- `assets/mgames/` — mobile game cover pictures
 - `sitemap.xml` / `robots.txt` — helps Google find the site
 - `README.md` — this guide
 - `.nojekyll` — tells GitHub Pages to serve the files as-is
