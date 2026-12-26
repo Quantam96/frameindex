@@ -100,7 +100,10 @@
     var saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) {
       messages = saved.filter(function (m) {
-        return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
+        /* Drop empty bubbles saved by the old reply-field bug so they
+           never render as a lone Copy button again. */
+        return m && (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string" && m.content.trim();
       }).slice(-50);
     }
   } catch (e) { messages = []; }
@@ -146,11 +149,17 @@
       })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (json) {
-        if (!res.ok) throw new Error(json.message || "FrameIndex AI is unavailable right now.");
+        var serverMsg = json.message ||
+          (json.error && typeof json.error.message === "string" ? json.error.message : "");
+        if (!res.ok) throw new Error(serverMsg || "FrameIndex AI is unavailable right now.");
         return json;
       });
     }).then(function (json) {
-      messages.push({ role: "assistant", content: String(json.answer || ""), sources: json.sources || [] });
+      /* The Worker returns the answer in "reply" (older builds used
+         "answer"). An empty answer is an error, never an empty bubble. */
+      var replyText = String(json.reply || json.answer || "").trim();
+      if (!replyText) throw new Error("FrameIndex AI returned an empty answer.");
+      messages.push({ role: "assistant", content: replyText, sources: json.sources || [] });
     }).catch(function (err) {
       messages.push({
         role: "assistant", error: true,
@@ -197,6 +206,7 @@
         }).join("") + "</div></div>";
     } else {
       body = '<div class="fi-ai-msgs">' + messages.map(function (m, idx) {
+        if (!m.content || !m.content.trim()) return ""; /* never an empty bubble */
         if (m.role === "user") {
           return '<div class="fi-ai-row user"><div class="fi-ai-bubble">' + esc(m.content) + "</div></div>";
         }
@@ -205,11 +215,13 @@
               return '<a href="' + esc(sourceHref(s)) + '" title="' + esc(s.database || "") + '">' + esc(s.label || s.id) + "</a>";
             }).join("") + "</div>"
           : "";
+        /* Small, subtle actions under the answer — outside the bubble. */
+        var actions = m.error
+          ? '<div class="fi-ai-actions"><button type="button" data-fi-ai-retry="1">Retry</button></div>'
+          : '<div class="fi-ai-actions"><button type="button" data-fi-ai-copy="' + idx + '">Copy</button></div>';
         return '<div class="fi-ai-row assistant' + (m.error ? " error" : "") + '"><div class="fi-ai-bubble">' +
           (m.error ? "<p><strong>Something went wrong</strong></p>" : "") + markdown(m.content) + sources +
-          '<div class="fi-ai-actions"><button type="button" data-fi-ai-copy="' + idx + '">Copy</button>' +
-          (m.error ? '<button type="button" data-fi-ai-retry="1">Retry</button>' : "") +
-          "</div></div></div>";
+          "</div>" + actions + "</div>";
       }).join("") +
       (busy ? '<div class="fi-ai-row assistant"><div class="fi-ai-bubble"><div class="fi-ai-typing" role="status" aria-label="FrameIndex AI is thinking"><span class="fi-ai-dots" aria-hidden="true"><span></span><span></span><span></span></span>Thinking…</div></div></div>' : "") +
       "</div>";
@@ -336,19 +348,34 @@
     pageOpen = open;
     if (page) page.classList.toggle("open", open);
     if (fabWrap) fabWrap.style.display = open ? "none" : "";
+    /* The AI tab is its own full view: body.fi-ai-open hides the PC /
+       Mobile page, footer, ambient art, sub-nav and the header's
+       "Select a game" label, and locks body scroll so nothing behind
+       the AI panel shows through or scrolls. Only the chat log scrolls. */
+    document.body.classList.toggle("fi-ai-open", open);
     if (open) {
       panelOpen = false;
       if (panel) panel.classList.remove("open");
       document.title = "FrameIndex AI | FRAMEINDEX";
-      positionPage();
     }
+    /* Sync (which hides the sub-nav and shrinks the header) BEFORE
+       measuring the header, or the page top is left too low and the
+       page behind shows in the gap. Re-measure next frame too, once
+       the hidden main content has collapsed the scroll position. */
     syncSwitcher();
+    if (open) {
+      positionPage();
+      if (window.requestAnimationFrame) window.requestAnimationFrame(positionPage);
+    }
     renderAll();
   }
   function route() {
     var isAi = /^#\/ai(\?|$)/.test(window.location.hash || "");
     if (isAi !== pageOpen) setPage(isAi);
-    else if (isAi) { positionPage(); syncSwitcher(); }
+    else if (isAi) {
+      document.body.classList.add("fi-ai-open");
+      syncSwitcher(); positionPage();
+    }
     else syncSwitcher();
   }
 
